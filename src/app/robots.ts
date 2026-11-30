@@ -10,7 +10,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/_next/", "/404"],
+        // /cdn-cgi/ is Cloudflare's own path (e.g. the email-protection link
+        // it injects); it is not site content and otherwise reports as a 404.
+        disallow: ["/_next/", "/404", "/cdn-cgi/"],
       },
       // Explicitly welcome AI crawlers — our insights content is intended to be
       // discoverable by assistants as well as search engines.
@@ -27,6 +29,7 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot-Extended",
         ],
         allow: "/",
+        disallow: ["/cdn-cgi/"],
       },
     ],
     sitemap: `${site.url}/sitemap.xml`,
