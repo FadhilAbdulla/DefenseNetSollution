@@ -43,6 +43,50 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const accent = accentClasses[product.accent];
   const others = products.filter((p) => p.slug !== product.slug);
 
+  // Tenreply has its own site. A short pointer here: the full product copy was
+  // competing with tenreply.com for "tenreply", and Bing showed this page
+  // instead of the real site. The identity rows stay for verification.
+  if (product.slug === "tenreply" && product.url) {
+    return (
+      <>
+        <JsonLd
+          nodes={[
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Products", path: "/products/" },
+              { name: product.name, path: `/products/${product.slug}/` },
+            ]),
+          ]}
+        />
+        <PageHero
+          eyebrow="Product"
+          title={product.name}
+          lede="Tenreply is a shared inbox for WhatsApp, Instagram and Facebook Messenger, with approved templates, broadcasts, automated replies and a built-in CRM. Product details, pricing and documentation are on tenreply.com."
+          crumbs={[
+            { name: "Home", path: "/" },
+            { name: "Products", path: "/products/" },
+            { name: product.name, path: `/products/${product.slug}/` },
+          ]}
+        >
+          <a href={product.url} className="btn btn-primary">
+            Visit tenreply.com
+            <ArrowUpRight size={15} aria-hidden />
+          </a>
+        </PageHero>
+        <Section className="!pt-10">
+          <dl className="card flex max-w-xl flex-col divide-y divide-line p-8">
+            {product.identity.map((row) => (
+              <div key={row.k} className="flex flex-col gap-1 py-3.5 first:pt-0 last:pb-0">
+                <dt className="font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-ink-muted">{row.k}</dt>
+                <dd className="break-words text-[0.875rem] font-medium text-ink">{row.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      </>
+    );
+  }
+
   return (
     <>
       <JsonLd
