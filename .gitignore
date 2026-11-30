@@ -82,3 +82,6 @@ desktop.ini
 # ---------------------------------------------------------------
 /tmp/
 /output/
+
+# IndexNow baseline used locally and by the post-deploy job
+/.indexnow/

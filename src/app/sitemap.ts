@@ -42,7 +42,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  const productPages: MetadataRoute.Sitemap = products.map((p) => ({
+  // Products with their own website (Tenreply) canonicalise there, so listing
+  // them here would ask search engines to index a page that defers elsewhere.
+  const productPages: MetadataRoute.Sitemap = products.filter((p) => !p.url).map((p) => ({
     url: url(`/products/${p.slug}/`),
     lastModified: now,
     changeFrequency: "monthly",

@@ -53,3 +53,41 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tell IndexNow (Bing, Copilot, Yandex and others) which pages changed.
+  # Runs only after Pages has published, and only once the live manifest
+  # matches this commit, so stale or half-published URLs are never sent.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: indexnow-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache/restore@v4
+        with:
+          path: .indexnow
+          key: indexnow-production-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-production-
+      - name: Submit changed URLs once the deploy is live
+        env:
+          EXPECTED_REVISION: ${{ github.sha }}
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            node scripts/indexnow.mjs --deployed && exit 0
+            echo "Live site not on this commit yet (attempt $attempt); waiting 60s"
+            sleep 60
+          done
+          exit 1
+      - uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: .indexnow
+          key: indexnow-production-${{ github.run_id }}-${{ github.run_attempt }}

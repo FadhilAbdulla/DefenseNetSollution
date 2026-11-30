@@ -40,6 +40,7 @@ const required = [
   "llms-full.txt",
   "rss.xml",
   "og/default.png",
+  "ad4138f437b75b2c42663e635d2e6413.txt",
 ];
 
 const missing = required.filter((file) => !existsSync(join(OUT, file)));
