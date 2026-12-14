@@ -47,6 +47,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
 
   const related = getRelatedPosts(post.slug, 3);
   const categorySlug = slugify(post.category);
+  const contactHref = `/contact/?topic=${encodeURIComponent(post.slug)}`;
 
   return (
     <>
@@ -164,14 +165,33 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               <p className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-cyan-signal">
                 Need help with this?
               </p>
-              <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-muted">
-                Our analysts deal with this class of problem daily. A short call will tell you
-                whether it applies to your environment.
-              </p>
-              <Link href="/contact" className="btn btn-primary mt-5 w-full text-xs">
+              {post.cta ? (
+                <>
+                  <p className="mt-3 text-[0.875rem] font-medium leading-snug text-ink">
+                    {post.cta.headline}
+                  </p>
+                  <p className="mt-2 text-[0.8125rem] leading-relaxed text-ink-muted">
+                    {post.cta.offer}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-muted">
+                  Our analysts deal with this class of problem daily. A short call will tell you
+                  whether it applies to your environment.
+                </p>
+              )}
+              <Link href={contactHref} className="btn btn-primary mt-5 w-full text-xs">
                 Talk to an analyst
                 <ArrowRight size={13} aria-hidden />
               </Link>
+              {post.cta?.service ? (
+                <Link
+                  href={`/services/${post.cta.service}/`}
+                  className="mt-3 block text-center text-[0.75rem] text-ink-muted transition-colors hover:text-cyan-signal focus-ring"
+                >
+                  See how we help
+                </Link>
+              ) : null}
             </div>
 
             {post.tags.length ? (
@@ -214,7 +234,16 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
         </Section>
       ) : null}
 
-      <CtaBand />
+      {post.cta ? (
+        <CtaBand
+          title={post.cta.headline}
+          lede={post.cta.offer}
+          primaryLabel="Talk to an analyst"
+          primaryHref={contactHref}
+        />
+      ) : (
+        <CtaBand />
+      )}
     </>
   );
 }

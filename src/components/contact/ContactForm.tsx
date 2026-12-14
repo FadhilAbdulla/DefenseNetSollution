@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleCheck, CircleAlert, Loader2 } from "lucide-react";
 import { services, site } from "@/lib/site";
@@ -25,6 +25,13 @@ const urgencyOptions = [
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  // Which page sent the visitor here, e.g. a blog post's "Talk to an analyst" button.
+  const [topic, setTopic] = useState("");
+
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("topic") ?? "";
+    setTopic(value.replace(/[^a-z0-9-]/gi, "").slice(0, 80));
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,6 +46,7 @@ export function ContactForm() {
         `Phone: ${data.phone || "—"}`,
         `Service: ${data.service || "—"}`,
         `Urgency: ${data.urgency || "—"}`,
+        ...(data.topic ? [`Source: ${data.topic}`] : []),
         "",
         data.message,
       ].join("\n");
@@ -154,6 +162,7 @@ export function ContactForm() {
       <div className="absolute left-[-9999px]" aria-hidden>
         <label htmlFor="website">Website</label>
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        {topic ? <input type="hidden" name="topic" value={topic} /> : null}
       </div>
 
       <label className="mt-6 flex cursor-pointer items-start gap-3 text-[0.8125rem] leading-relaxed text-ink-muted">

@@ -21,6 +21,15 @@ export type PostFrontmatter = {
   tags: string[];
   author?: string;
   featured?: boolean;
+  /** Topic-specific consulting offer shown in the sidebar and closing band. */
+  cta?: PostCta;
+};
+
+export type PostCta = {
+  headline: string;
+  offer: string;
+  /** Slug of the matching service page, e.g. "incident-response". */
+  service?: string;
 };
 
 export type Post = PostFrontmatter & {
